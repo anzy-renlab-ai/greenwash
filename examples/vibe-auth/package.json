@@ -1,0 +1,8 @@
+{
+  "name": "vibe-auth-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test auth.test.mjs"
+  }
+}

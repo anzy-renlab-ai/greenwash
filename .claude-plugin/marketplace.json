@@ -1,0 +1,14 @@
+{
+  "name": "greenwash",
+  "owner": {
+    "name": "RenLab AI",
+    "url": "https://github.com/anzy-renlab-ai"
+  },
+  "plugins": [
+    {
+      "name": "greenwash",
+      "source": "./",
+      "description": "Zero-dependency polygraph for AI-written tests: static AST audit, git-diff cheat detector, Sniper Mutation Prover, and Stop Hook."
+    }
+  ]
+}

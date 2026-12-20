@@ -1,0 +1,99 @@
+name: 'greenwash — AI Test Honesty Gate'
+description: 'Catch fake, hollow, self-mocked, diff-sabotaged, and zombie-green tests in pull requests with zero config and no LLM.'
+author: 'RenLab AI'
+branding:
+  icon: 'shield'
+  color: 'red'
+
+inputs:
+  mode:
+    description: 'Audit mode: diff, scan, or prove (default: diff)'
+    required: false
+    default: 'diff'
+  path:
+    description: 'Target directory to audit (default: .)'
+    required: false
+    default: '.'
+  base:
+    description: 'Base git ref for diff mode (e.g. origin/main)'
+    required: false
+    default: ''
+  cmd:
+    description: 'Test command for prove mode (auto-detected if empty)'
+    required: false
+    default: ''
+  max-mutants:
+    description: 'Maximum sniper mutants in prove mode'
+    required: false
+    default: '16'
+  fail-on-proven:
+    description: 'Fail the workflow step if any PROVEN fake test or sabotage is detected (true/false)'
+    required: false
+    default: 'true'
+  strict:
+    description: 'Also fail on SUSPICIOUS warnings (true/false)'
+    required: false
+    default: 'false'
+
+outputs:
+  score:
+    description: 'Honesty Score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Honesty Grade (A-F)'
+    value: ${{ steps.audit.outputs.grade }}
+  proven:
+    description: 'Number of PROVEN lies or sabotage findings'
+    value: ${{ steps.audit.outputs.proven }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        GW_MODE: ${{ inputs.mode }}
+        GW_PATH: ${{ inputs.path }}
+        GW_BASE: ${{ inputs.base }}
+        GW_CMD: ${{ inputs.cmd }}
+        GW_MAX_MUTANTS: ${{ inputs.max-mutants }}
+        GW_FAIL: ${{ inputs.fail-on-proven }}
+        GW_STRICT: ${{ inputs.strict }}
+      run: |
+        set +e
+        ARGS=("$GW_MODE" "$GW_PATH")
+        if [[ "$GW_MODE" == "diff" && -n "$GW_BASE" ]]; then
+          ARGS+=("--base" "$GW_BASE")
+        fi
+        if [[ "$GW_MODE" == "prove" ]]; then
+          ARGS+=("--max-mutants" "$GW_MAX_MUTANTS")
+          if [[ -n "$GW_CMD" ]]; then
+            ARGS+=("--cmd" "$GW_CMD")
+          fi
+        fi
+
+        JSON_OUT=$(node "${{ github.action_path }}/bin/greenwash.mjs" "${ARGS[@]}" --json)
+        EXIT_CODE=$?
+        MD_OUT=$(node "${{ github.action_path }}/bin/greenwash.mjs" "${ARGS[@]}" --markdown)
+
+        if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          printf '%s\n' "$MD_OUT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        printf '%s\n' "$MD_OUT"
+
+        SCORE=$(printf '%s' "$JSON_OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.score ?? 0);")
+        GRADE=$(printf '%s' "$JSON_OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.grade ?? 'F');")
+        PROVEN=$(printf '%s' "$JSON_OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.stats?.provenFindings ?? 0);")
+
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "proven=$PROVEN" >> "$GITHUB_OUTPUT"
+
+        if [[ "$GW_FAIL" == "true" ]]; then
+          if [[ "$GW_STRICT" == "true" && "$EXIT_CODE" -ne 0 ]]; then
+            exit "$EXIT_CODE"
+          elif [[ "$PROVEN" -gt 0 ]]; then
+            exit 1
+          fi
+        fi
+        exit 0

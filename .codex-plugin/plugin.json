@@ -1,0 +1,14 @@
+{
+  "name": "greenwash",
+  "version": "1.0.0",
+  "description": "Zero-dependency polygraph for AI-written tests (JS/TS, Python & Go) — catches fake tests, diff sabotage, and zombie-green assertions.",
+  "author": {
+    "name": "RenLab AI",
+    "url": "https://github.com/anzy-renlab-ai"
+  },
+  "homepage": "https://github.com/anzy-renlab-ai/greenwash",
+  "license": "MIT",
+  "skills": [
+    "./skills/greenwash"
+  ]
+}

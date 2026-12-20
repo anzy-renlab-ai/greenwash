@@ -1,0 +1,22 @@
+{
+  "name": "greenwash",
+  "version": "1.0.0",
+  "description": "Catch AI-written fake tests, self-mocking, diff sabotage, and zombie-green assertions across JS/TS, Python & Go. Zero dependencies, no LLM, includes Stop Hook.",
+  "author": {
+    "name": "RenLab AI",
+    "url": "https://github.com/anzy-renlab-ai/greenwash"
+  },
+  "homepage": "https://github.com/anzy-renlab-ai/greenwash",
+  "repository": "https://github.com/anzy-renlab-ai/greenwash",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "mutation-testing",
+    "ai-coding",
+    "code-quality",
+    "claude-code-hook"
+  ],
+  "skills": [
+    "./skills/greenwash"
+  ]
+}

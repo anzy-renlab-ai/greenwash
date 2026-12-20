@@ -1,0 +1,52 @@
+{
+  "name": "greenwash",
+  "version": "1.0.0",
+  "description": "Your AI agent says '47 tests passed.' Half of them still pass when you delete the code. Zero-dependency polygraph for AI-written tests (JS/TS, Python, Go) + Sniper Mutation Prover + Claude Code / Codex Stop Hook.",
+  "type": "module",
+  "bin": {
+    "greenwash": "./bin/greenwash.mjs"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "hooks/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "self-check": "node bin/greenwash.mjs scan ."
+  },
+  "keywords": [
+    "ai-coding",
+    "claude-code",
+    "codex",
+    "agent-skills",
+    "mutation-testing",
+    "testing",
+    "test-quality",
+    "lint",
+    "static-analysis",
+    "vibe-coding",
+    "developer-tools",
+    "ci"
+  ],
+  "author": "anzy-renlab-ai",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anzy-renlab-ai/greenwash.git"
+  },
+  "homepage": "https://github.com/anzy-renlab-ai/greenwash#readme",
+  "bugs": {
+    "url": "https://github.com/anzy-renlab-ai/greenwash/issues"
+  }
+}

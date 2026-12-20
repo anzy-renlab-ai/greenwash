@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run test suite
+        run: npm test
+      - name: Dogfood greenwash on itself
+        run: node bin/greenwash.mjs scan . --strict --fail-under 95
+      - name: Dogfood Sniper Mutation Prover on core rules
+        run: node bin/greenwash.mjs prove . --files src/rules.mjs,src/badge.mjs,src/analyzers/source-cheat.mjs --cmd "npm test" --max-mutants 10 --fail-under 90
